@@ -1,0 +1,148 @@
+name: Build & Test RiseAI (Unsigned IPA)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    name: Test & Build Unsigned IPA
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode version
+        run: |
+          mkdir -p build/logs
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode*.app || true
+          LATEST_XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_XCODE" ]; then
+            echo "Selecting $LATEST_XCODE"
+            sudo xcode-select -s "$LATEST_XCODE"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen and generate Xcode project
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen generate --spec project.yml
+          test -d RiseAI.xcodeproj
+
+      - name: Resolve Swift package dependencies
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project RiseAI.xcodeproj \
+            -scheme RiseAI \
+            -resolvePackageDependencies 2>&1 | tee build/logs/resolve-packages.log
+
+      - name: Run automated unit and UI tests
+        run: |
+          set -o pipefail
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          candidates = []
+          for runtime, devices in data.get('devices', {}).items():
+              if 'iOS' not in runtime:
+                  continue
+              for d in devices:
+                  if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                      candidates.append((runtime, d['name'], d['udid']))
+          candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+          if not candidates:
+              sys.exit(1)
+          print(candidates[0][2])
+          ")
+          echo "Selected Simulator UDID: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcodebuild test \
+            -project RiseAI.xcodeproj \
+            -scheme RiseAI \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath build/TestDerivedData \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee build/logs/tests.log
+
+      - name: Build unsigned Release app for generic iOS device
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project RiseAI.xcodeproj \
+            -scheme RiseAI \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            clean build 2>&1 | tee build/logs/release-build.log
+
+      - name: Package and verify unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/RiseAI.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Expected compiled app bundle not found at $APP_PATH"
+            exit 1
+          fi
+
+          # Verify essential application bundle structure
+          test -f "$APP_PATH/Info.plist"
+          test -f "$APP_PATH/RiseAI"
+          file "$APP_PATH/RiseAI"
+          lipo -info "$APP_PATH/RiseAI"
+
+          # Ensure bundle remains unsigned
+          if [ -d "$APP_PATH/_CodeSignature" ] || [ -f "$APP_PATH/embedded.mobileprovision" ]; then
+            echo "Removing unexpected signing metadata to guarantee an unsigned IPA..."
+            rm -rf "$APP_PATH/_CodeSignature" "$APP_PATH/embedded.mobileprovision"
+          fi
+
+          # Package into a properly structured Payload/<App>.app IPA archive
+          rm -rf build/ipa build/RiseAI-unsigned.ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" "build/ipa/Payload/RiseAI.app"
+          (cd build/ipa && zip -r -y ../RiseAI-unsigned.ipa Payload)
+
+          # Verify IPA archive structure
+          test -f build/RiseAI-unsigned.ipa
+          unzip -t build/RiseAI-unsigned.ipa
+          echo "Inspecting IPA top-level entries:"
+          unzip -l build/RiseAI-unsigned.ipa | head -n 40
+          unzip -l build/RiseAI-unsigned.ipa | grep -q "Payload/RiseAI.app/Info.plist"
+          unzip -l build/RiseAI-unsigned.ipa | grep -q "Payload/RiseAI.app/RiseAI"
+          ls -lh build/RiseAI-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RiseAI-Unsigned-IPA
+          path: build/RiseAI-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RiseAI-Build-Logs
+          path: build/logs/
+          if-no-files-found: ignore
+          retention-days: 14

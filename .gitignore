@@ -1,0 +1,21 @@
+# Xcode & Build Artifacts
+build/
+DerivedData/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.ipa
+*.dSYM.zip
+*.dSYM
+.DS_Store
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Secrets (never commit API keys or signing materials)
+*.p12
+*.mobileprovision
+*.cer
+.env
+.env.*

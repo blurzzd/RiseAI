@@ -1,0 +1,91 @@
+import Foundation
+import Security
+
+/// Stores the user's Gemini API key exclusively in the iOS Keychain using
+/// `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. Never logs key values.
+final class KeychainService: KeychainManaging, @unchecked Sendable {
+    static let defaultService = "com.riseai.wakeup.keychain"
+    static let geminiKeyAccount = "gemini_api_key"
+
+    let service: String
+    let account: String
+
+    init(service: String = KeychainService.defaultService, account: String = KeychainService.geminiKeyAccount) {
+        self.service = service
+        self.account = account
+    }
+
+    func saveGeminiAPIKey(_ apiKey: String) throws {
+        let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let data = trimmed.data(using: .utf8) else {
+            throw KeychainError.invalidData
+        }
+
+        let baseQuery = makeBaseQuery()
+        let updateAttributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+
+        let updateStatus = SecItemUpdate(baseQuery as CFDictionary, updateAttributes as CFDictionary)
+        if updateStatus == errSecSuccess {
+            return
+        }
+
+        if updateStatus == errSecItemNotFound {
+            var addQuery = baseQuery
+            addQuery[kSecValueData as String] = data
+            addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
+            guard addStatus == errSecSuccess else {
+                throw KeychainError.unexpectedStatus(addStatus)
+            }
+            return
+        }
+
+        throw KeychainError.unexpectedStatus(updateStatus)
+    }
+
+    func loadGeminiAPIKey() throws -> String? {
+        var query = makeBaseQuery()
+        query[kSecReturnData as String] = kCFBooleanTrue
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+
+        switch status {
+        case errSecSuccess:
+            guard let data = result as? Data,
+                  let key = String(data: data, encoding: .utf8),
+                  !key.isEmpty else {
+                throw KeychainError.invalidData
+            }
+            return key
+        case errSecItemNotFound:
+            return nil
+        default:
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
+    func deleteGeminiAPIKey() throws {
+        let query = makeBaseQuery()
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.unexpectedStatus(status)
+        }
+    }
+
+    func hasGeminiAPIKey() -> Bool {
+        (try? loadGeminiAPIKey()) != nil
+    }
+
+    func makeBaseQuery() -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+    }
+}
