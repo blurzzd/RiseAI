@@ -10,8 +10,8 @@ struct SettingsView: View {
     @State private var isConfirmingPurgeHistory: Bool = false
 
     private var appVersionString: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
         return "v\(version) (\(build))"
     }
 
@@ -136,6 +136,26 @@ struct SettingsView: View {
                 }
             }
             .pickerStyle(.segmented)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Label("Language", systemImage: "globe")
+                        .font(.subheadline.weight(.medium))
+                    Spacer()
+                    Picker("Language", selection: $preferences.languagePreference) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(RiseTheme.sunriseStart)
+                    .accessibilityIdentifier("settings_language_picker")
+                }
+
+                Text("Choose the app language here or follow your iPhone's system language.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             Toggle("Tactile Haptics", isOn: $preferences.hapticsEnabled)
                 .tint(RiseTheme.sunriseStart)

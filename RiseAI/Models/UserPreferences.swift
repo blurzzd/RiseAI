@@ -45,6 +45,7 @@ final class UserPreferencesStore: ObservableObject {
         static let selectedCustomModel = "riseai.pref.selectedCustomModel"
         static let customProviderBaseURL = "riseai.pref.customProviderBaseURL"
         static let appearancePreference = "riseai.pref.appearancePreference"
+        static let languagePreference = "riseai.pref.languagePreference"
         static let savePhotoHistory = "riseai.pref.savePhotoHistory"
         static let hapticsEnabled = "riseai.pref.hapticsEnabled"
         static let alarmVolumeBoost = "riseai.pref.alarmVolumeBoost"
@@ -101,6 +102,13 @@ final class UserPreferencesStore: ObservableObject {
 
     @Published var appearancePreference: AppearancePreference {
         didSet { defaults.set(appearancePreference.rawValue, forKey: Keys.appearancePreference) }
+    }
+
+    @Published var languagePreference: AppLanguage {
+        didSet {
+            defaults.set(languagePreference.rawValue, forKey: Keys.languagePreference)
+            L10n.apply(language: languagePreference)
+        }
     }
 
     /// Defaults to false so captured mission photos are discarded immediately after AI verification.
@@ -185,6 +193,14 @@ final class UserPreferencesStore: ObservableObject {
         } else {
             self.appearancePreference = .system
         }
+
+        if let rawLanguage = defaults.string(forKey: Keys.languagePreference),
+           let parsedLanguage = AppLanguage(rawValue: rawLanguage) {
+            self.languagePreference = parsedLanguage
+        } else {
+            self.languagePreference = .system
+        }
+        L10n.apply(language: self.languagePreference)
         self.savePhotoHistory = defaults.bool(forKey: Keys.savePhotoHistory)
         self.hapticsEnabled = defaults.object(forKey: Keys.hapticsEnabled) as? Bool ?? true
         self.alarmVolumeBoost = defaults.object(forKey: Keys.alarmVolumeBoost) as? Bool ?? true
