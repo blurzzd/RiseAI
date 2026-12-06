@@ -15,7 +15,8 @@ final class AlarmStoreTests: XCTestCase {
 
     @MainActor
     func testAlarmCreationAndPersistence() throws {
-        let (_, store) = try makeInMemoryStore()
+        let (container, store) = try makeInMemoryStore()
+        defer { _ = container }
         let mission = MissionConfiguration(type: .outdoorSky, difficulty: .hard)
         let created = try store.createAlarm(
             hour: 6,
@@ -44,7 +45,8 @@ final class AlarmStoreTests: XCTestCase {
 
     @MainActor
     func testAlarmEditingPersistsChanges() throws {
-        let (_, store) = try makeInMemoryStore()
+        let (container, store) = try makeInMemoryStore()
+        defer { _ = container }
         let alarm = try store.createAlarm(
             hour: 7,
             minute: 0,
@@ -94,7 +96,8 @@ final class AlarmStoreTests: XCTestCase {
 
     @MainActor
     func testAlarmDeletion() throws {
-        let (_, store) = try makeInMemoryStore()
+        let (container, store) = try makeInMemoryStore()
+        defer { _ = container }
         let alarm = try store.createAlarm(
             hour: 7,
             minute: 30,
@@ -114,7 +117,8 @@ final class AlarmStoreTests: XCTestCase {
 
     @MainActor
     func testNextScheduledAlarmChoosesEarliestEnabledAlarm() throws {
-        let (_, store) = try makeInMemoryStore()
+        let (container, store) = try makeInMemoryStore()
+        defer { _ = container }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
 
