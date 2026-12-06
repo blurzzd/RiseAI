@@ -1,6 +1,6 @@
 # RiseAI
 
-**RiseAI (v1.1.0)** is an independent, local-first iOS wake-up alarm and morning-habit application powered by live multimodal AI verification — supporting **Google Gemini**, **OpenAI**, **Anthropic**, **DeepSeek**, and **Custom OpenAI-Compatible Providers**, with automatic iOS language support for **English**, **German**, **French**, and **Hungarian**.
+**RiseAI (v1.2.0)** is an independent, local-first iOS wake-up alarm and morning-habit application powered by live multimodal AI verification — supporting **Google Gemini**, **OpenAI**, **Anthropic**, **DeepSeek**, and **Custom OpenAI-Compatible Providers**, with both automatic iOS language detection and an **in-app language switcher** for **English**, **German**, **French**, and **Hungarian**.
 
 Instead of letting you silence an alarm half-asleep, RiseAI keeps your alarm active until you complete a real-world mission — such as stepping outside to photograph the real sky, walking to another room to capture a household object, completing CoreMotion-tracked physical reps, or finishing a timed morning routine.
 
@@ -16,8 +16,8 @@ Instead of letting you silence an alarm half-asleep, RiseAI keeps your alarm act
   - **Household Object**: Locate and capture a configurable everyday item (coffee mug, toothbrush, kettle, keys, or custom item).
   - **Another Room**: Leave your bedroom and verify a specific item in another room.
   - **Visual Challenge**: Complete a customizable real-world visual prompt.
-- **Automatic iOS Language Support**
-  - Automatically matches your iPhone's system language: **English**, **German (`de`)**, **French (`fr`)**, and **Hungarian (`hu`)**.
+- **Automatic & In-App Language Switching**
+  - Follows your iPhone's system language by default, or switch instantly inside **Settings → Experience → Language** (and directly during Onboarding) between **System (iPhone)**, **English**, **Deutsch (German)**, **Français (French)**, and **Magyar (Hungarian)**.
 - **Sensor & Routine Missions**
   - **Physical Reps**: CoreMotion accelerometer tracking for bodyweight squats, jumping jacks, morning steps, or energizing shakes with configurable reps and difficulty thresholds.
   - **Morning Routine**: Configurable ordered checklist with per-step countdown timers and optional AI photo confirmation at the end.

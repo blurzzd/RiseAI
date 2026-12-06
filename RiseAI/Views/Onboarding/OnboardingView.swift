@@ -3,6 +3,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var preferences: UserPreferencesStore
     @EnvironmentObject private var alarmCoordinator: AlarmCoordinator
 
     @State private var currentStep: Int = 0
@@ -26,6 +27,31 @@ struct OnboardingView: View {
                         }
                     }
                     Spacer()
+                    Menu {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Button {
+                                preferences.languagePreference = lang
+                            } label: {
+                                if preferences.languagePreference == lang {
+                                    Label(lang.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(lang.displayName)
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "globe")
+                            Text(preferences.languagePreference == .system ? L10n.tr("Language") : preferences.languagePreference.displayName)
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(RiseTheme.surface))
+                    }
+                    .accessibilityIdentifier("onboarding_language_menu")
+
                     if currentStep > 0 {
                         Button("Back") {
                             withAnimation(.spring(response: 0.3)) {

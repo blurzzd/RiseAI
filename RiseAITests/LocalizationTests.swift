@@ -13,9 +13,9 @@ final class LocalizationTests: XCTestCase {
         return dict
     }
 
-    func testAppMarketingVersionIsUpdatedTo1_1_0() {
+    func testAppMarketingVersionIsUpdatedTo1_2_0() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        XCTAssertEqual(version, "1.1.0")
+        XCTAssertEqual(version, "1.2.0")
     }
 
     func testAllSupportedLocalizationBundlesExistWithCompleteKeys() {
@@ -50,6 +50,10 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(fr?["Welcome to RiseAI"], "Bienvenue sur RiseAI")
         XCTAssertEqual(hu?["Welcome to RiseAI"], "Üdvözöl a RiseAI")
 
+        XCTAssertEqual(de?["Language"], "Sprache")
+        XCTAssertEqual(fr?["Language"], "Langue")
+        XCTAssertEqual(hu?["Language"], "Nyelv")
+
         XCTAssertEqual(de?["Alarms"], "Wecker")
         XCTAssertEqual(fr?["Alarms"], "Alarmes")
         XCTAssertEqual(hu?["Alarms"], "Ébresztők")
@@ -61,5 +65,49 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(de?["Custom Provider"], "Eigener Anbieter")
         XCTAssertEqual(fr?["Custom Provider"], "Fournisseur personnalisé")
         XCTAssertEqual(hu?["Custom Provider"], "Egyéni szolgáltató")
+    }
+
+    func testInAppLanguageOverrideSwitchesTranslationsLive() {
+        defer { L10n.apply(language: .system) }
+
+        L10n.apply(language: .english)
+        XCTAssertEqual(L10n.tr("Alarms"), "Alarms")
+        XCTAssertEqual(L10n.tr("Language"), "Language")
+
+        L10n.apply(language: .german)
+        XCTAssertEqual(L10n.tr("Alarms"), "Wecker")
+        XCTAssertEqual(L10n.tr("Language"), "Sprache")
+
+        L10n.apply(language: .french)
+        XCTAssertEqual(L10n.tr("Alarms"), "Alarmes")
+        XCTAssertEqual(L10n.tr("Language"), "Langue")
+
+        L10n.apply(language: .hungarian)
+        XCTAssertEqual(L10n.tr("Alarms"), "Ébresztők")
+        XCTAssertEqual(L10n.tr("Language"), "Nyelv")
+
+        L10n.apply(language: .system)
+        XCTAssertNil(L10n.overrideLanguageCode)
+    }
+
+    func testLanguagePreferencePersistsAndAppliesToL10n() {
+        let suiteName = "com.riseai.tests.language.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+            L10n.apply(language: .system)
+        }
+
+        let prefs = UserPreferencesStore(defaults: defaults)
+        XCTAssertEqual(prefs.languagePreference, .system)
+        XCTAssertNil(L10n.overrideLanguageCode)
+
+        prefs.languagePreference = .hungarian
+        XCTAssertEqual(L10n.overrideLanguageCode, "hu")
+        XCTAssertEqual(L10n.tr("Settings"), "Beállítások")
+
+        let reloaded = UserPreferencesStore(defaults: defaults)
+        XCTAssertEqual(reloaded.languagePreference, .hungarian)
+        XCTAssertEqual(reloaded.languagePreference.resolvedLocale.identifier, "hu")
     }
 }

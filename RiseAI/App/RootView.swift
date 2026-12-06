@@ -4,6 +4,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var preferences: UserPreferencesStore
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\AlarmItem.hour), SortDescriptor(\AlarmItem.minute)])
     private var alarms: [AlarmItem]
@@ -14,13 +15,17 @@ struct RootView: View {
         Group {
             if appState.isShowingOnboarding {
                 OnboardingView()
+                    .id(preferences.languagePreference.rawValue)
             } else {
                 MainTabView()
+                    .id(preferences.languagePreference.rawValue)
             }
         }
-        .preferredColorScheme(appState.preferences.appearancePreference.colorScheme)
+        .environment(\.locale, preferences.languagePreference.resolvedLocale)
+        .preferredColorScheme(preferences.appearancePreference.colorScheme)
         .fullScreenCover(item: $appState.activeAlarmSession) { session in
             ActiveAlarmView(session: session)
+                .environment(\.locale, preferences.languagePreference.resolvedLocale)
                 .interactiveDismissDisabled(true)
         }
         .onReceive(foregroundClock) { now in

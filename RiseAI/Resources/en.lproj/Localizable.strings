@@ -229,6 +229,9 @@
 "When you complete a photo mission, your live-captured JPEG photograph is transmitted directly from your iPhone to the AI provider you select (Google Gemini, OpenAI, Anthropic, DeepSeek, or your custom endpoint) using your own API key." = "When you complete a photo mission, your live-captured JPEG photograph is transmitted directly from your iPhone to the AI provider you select (Google Gemini, OpenAI, Anthropic, DeepSeek, or your custom endpoint) using your own API key.";
 "Works with any OpenAI-compatible API endpoint (such as OpenRouter, Groq, Together, xAI, or local Ollama/vLLM) supporting vision chat completions." = "Works with any OpenAI-compatible API endpoint (such as OpenRouter, Groq, Together, xAI, or local Ollama/vLLM) supporting vision chat completions.";
 "Zero RiseAI Servers or Tracking" = "Zero RiseAI Servers or Tracking";
+"Language" = "Language";
+"System (iPhone)" = "System (iPhone)";
+"Choose the app language here or follow your iPhone's system language." = "Choose the app language here or follow your iPhone's system language.";
 "in %dh %dm" = "in %dh %dm";
 "in %dm" = "in %dm";
 "jacks" = "jacks";
