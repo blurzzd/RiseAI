@@ -101,10 +101,10 @@ final class AlarmCoordinator: ObservableObject {
 
     init(
         notificationScheduler: AlarmScheduling = NotificationAlarmScheduler(),
-        audioEngine: AlarmAudioEngine = AlarmAudioEngine()
+        audioEngine: AlarmAudioEngine? = nil
     ) {
         self.notificationScheduler = notificationScheduler
-        self.audioEngine = audioEngine
+        self.audioEngine = audioEngine ?? AlarmAudioEngine()
 
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {

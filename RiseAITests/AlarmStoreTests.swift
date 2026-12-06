@@ -3,24 +3,19 @@ import SwiftData
 import XCTest
 @testable import RiseAI
 
-@MainActor
 final class AlarmStoreTests: XCTestCase {
-    private var container: ModelContainer!
-    private var store: AlarmStore!
-
-    override func setUpWithError() throws {
+    @MainActor
+    private func makeInMemoryStore() throws -> (ModelContainer, AlarmStore) {
         let schema = Schema([AlarmItem.self, MissionHistoryRecord.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-        container = try ModelContainer(for: schema, configurations: [config])
-        store = AlarmStore(modelContext: container.mainContext)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let store = AlarmStore(modelContext: container.mainContext)
+        return (container, store)
     }
 
-    override func tearDownWithError() throws {
-        store = nil
-        container = nil
-    }
-
+    @MainActor
     func testAlarmCreationAndPersistence() throws {
+        let (_, store) = try makeInMemoryStore()
         let mission = MissionConfiguration(type: .outdoorSky, difficulty: .hard)
         let created = try store.createAlarm(
             hour: 6,
@@ -47,7 +42,9 @@ final class AlarmStoreTests: XCTestCase {
         XCTAssertEqual(fetched.first?.missionConfiguration.difficulty, .hard)
     }
 
+    @MainActor
     func testAlarmEditingPersistsChanges() throws {
+        let (_, store) = try makeInMemoryStore()
         let alarm = try store.createAlarm(
             hour: 7,
             minute: 0,
@@ -95,7 +92,9 @@ final class AlarmStoreTests: XCTestCase {
         XCTAssertEqual(reloaded?.missionConfiguration.targetObject, "Kettle")
     }
 
+    @MainActor
     func testAlarmDeletion() throws {
+        let (_, store) = try makeInMemoryStore()
         let alarm = try store.createAlarm(
             hour: 7,
             minute: 30,
@@ -113,7 +112,9 @@ final class AlarmStoreTests: XCTestCase {
         XCTAssertTrue(try store.fetchAlarms().isEmpty)
     }
 
+    @MainActor
     func testNextScheduledAlarmChoosesEarliestEnabledAlarm() throws {
+        let (_, store) = try makeInMemoryStore()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
 
@@ -162,6 +163,7 @@ final class AlarmStoreTests: XCTestCase {
         XCTAssertEqual(next?.alarm.id, target.id)
     }
 
+    @MainActor
     func testStreakAndStatisticsComputation() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
