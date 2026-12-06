@@ -9,6 +9,10 @@ enum MissionCategory: String, CaseIterable, Codable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    var title: String {
+        L10n.tr(rawValue)
+    }
+
     var systemImage: String {
         switch self {
         case .outdoor: return "sun.horizon.fill"
@@ -50,42 +54,42 @@ enum MissionType: String, CaseIterable, Codable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .outdoorSky:
-            return "Outdoor Sky"
+            return L10n.tr("Outdoor Sky")
         case .outdoorScene:
-            return "Outdoor Scene"
+            return L10n.tr("Outdoor Scene")
         case .naturalSurroundings:
-            return "Nature Snapshot"
+            return L10n.tr("Nature Snapshot")
         case .householdObject:
-            return "Household Object"
+            return L10n.tr("Household Object")
         case .anotherRoomObject:
-            return "Another Room"
+            return L10n.tr("Another Room")
         case .physicalActivity:
-            return "Physical Reps"
+            return L10n.tr("Physical Reps")
         case .morningRoutine:
-            return "Morning Routine"
+            return L10n.tr("Morning Routine")
         case .visualChallenge:
-            return "Visual Challenge"
+            return L10n.tr("Visual Challenge")
         }
     }
 
     var shortDescription: String {
         switch self {
         case .outdoorSky:
-            return "Step outside or to an open doorway and capture the real sky."
+            return L10n.tr("Step outside or to an open doorway and capture the real sky.")
         case .outdoorScene:
-            return "Photograph a full outdoor street, yard, or horizon view."
+            return L10n.tr("Photograph a full outdoor street, yard, or horizon view.")
         case .naturalSurroundings:
-            return "Capture real outdoor trees, plants, grass, or natural light."
+            return L10n.tr("Capture real outdoor trees, plants, grass, or natural light.")
         case .householdObject:
-            return "Walk over and photograph a specific everyday object."
+            return L10n.tr("Walk over and photograph a specific everyday object.")
         case .anotherRoomObject:
-            return "Leave your bedroom and photograph an item in another room."
+            return L10n.tr("Leave your bedroom and photograph an item in another room.")
         case .physicalActivity:
-            return "Complete sensor-tracked repetitions using device motion."
+            return L10n.tr("Complete sensor-tracked repetitions using device motion.")
         case .morningRoutine:
-            return "Finish a timed sequence of intentional morning habits."
+            return L10n.tr("Finish a timed sequence of intentional morning habits.")
         case .visualChallenge:
-            return "Complete a live AI-verified visual prompt to prove you are awake."
+            return L10n.tr("Complete a live AI-verified visual prompt to prove you are awake.")
         }
     }
 
@@ -122,9 +126,9 @@ enum MissionDifficulty: String, CaseIterable, Codable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .easy: return "Gentle"
-        case .medium: return "Standard"
-        case .hard: return "Strict"
+        case .easy: return L10n.tr("Gentle")
+        case .medium: return L10n.tr("Standard")
+        case .hard: return L10n.tr("Strict")
         }
     }
 
@@ -174,32 +178,32 @@ enum PhysicalExerciseType: String, CaseIterable, Codable, Identifiable, Sendable
 
     var title: String {
         switch self {
-        case .squats: return "Bodyweight Squats"
-        case .jumpingJacks: return "Jumping Jacks"
-        case .briskWalk: return "Morning Steps"
-        case .activeShakes: return "Energizing Shakes"
+        case .squats: return L10n.tr("Bodyweight Squats")
+        case .jumpingJacks: return L10n.tr("Jumping Jacks")
+        case .briskWalk: return L10n.tr("Morning Steps")
+        case .activeShakes: return L10n.tr("Energizing Shakes")
         }
     }
 
     var instructions: String {
         switch self {
         case .squats:
-            return "Hold your phone firmly at chest height and perform full squats until the counter completes."
+            return L10n.tr("Hold your phone firmly at chest height and perform full squats until the counter completes.")
         case .jumpingJacks:
-            return "Hold your phone safely in one hand and perform steady jumping jacks."
+            return L10n.tr("Hold your phone safely in one hand and perform steady jumping jacks.")
         case .briskWalk:
-            return "Stand up and walk briskly around your home while holding your phone."
+            return L10n.tr("Stand up and walk briskly around your home while holding your phone.")
         case .activeShakes:
-            return "Stand up and vigorously shake your phone in rhythmic motions."
+            return L10n.tr("Stand up and vigorously shake your phone in rhythmic motions.")
         }
     }
 
     var unitLabel: String {
         switch self {
-        case .squats: return "squats"
-        case .jumpingJacks: return "jacks"
-        case .briskWalk: return "steps"
-        case .activeShakes: return "shakes"
+        case .squats: return L10n.tr("squats")
+        case .jumpingJacks: return L10n.tr("jacks")
+        case .briskWalk: return L10n.tr("steps")
+        case .activeShakes: return L10n.tr("shakes")
         }
     }
 

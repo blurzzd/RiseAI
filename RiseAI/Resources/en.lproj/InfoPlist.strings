@@ -1,0 +1,4 @@
+/* RiseAI InfoPlist.strings (en) */
+"NSAlarmKitUsageDescription" = "RiseAI schedules system-level wake-up alarms that alert reliably when it is time to start your morning mission.";
+"NSCameraUsageDescription" = "RiseAI uses your camera to capture live photographs for AI-powered wake-up mission verification.";
+"NSMotionUsageDescription" = "RiseAI uses device motion sensors to count repetitions during physical wake-up missions.";

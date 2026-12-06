@@ -1,6 +1,6 @@
 # RiseAI
 
-**RiseAI** is an independent, local-first iOS wake-up alarm and morning-habit application powered by live **Google Gemini** multimodal AI verification.
+**RiseAI (v1.1.0)** is an independent, local-first iOS wake-up alarm and morning-habit application powered by live multimodal AI verification — supporting **Google Gemini**, **OpenAI**, **Anthropic**, **DeepSeek**, and **Custom OpenAI-Compatible Providers**, with automatic iOS language support for **English**, **German**, **French**, and **Hungarian**.
 
 Instead of letting you silence an alarm half-asleep, RiseAI keeps your alarm active until you complete a real-world mission — such as stepping outside to photograph the real sky, walking to another room to capture a household object, completing CoreMotion-tracked physical reps, or finishing a timed morning routine.
 
@@ -8,13 +8,16 @@ Instead of letting you silence an alarm half-asleep, RiseAI keeps your alarm act
 
 ## Key Features
 
-- **AI-Verified Live Photo Missions (Bring Your Own Gemini Key)**
+- **Multi-Provider AI Photo Verification (Bring Your Own Key)**
+  - Supports **Google Gemini**, **OpenAI**, **Anthropic (Claude)**, **DeepSeek**, and **Custom OpenAI-Compatible Providers** (custom Base URL + API key, e.g., OpenRouter, Groq, Together, xAI, Ollama/vLLM).
   - **Outdoor Sky**: Verify real outdoor sky rather than an indoor ceiling or blue screen.
   - **Outdoor Scene**: Capture an exterior street, yard, courtyard, or horizon view.
   - **Nature Snapshot**: Photograph real outdoor trees, foliage, or natural surroundings.
   - **Household Object**: Locate and capture a configurable everyday item (coffee mug, toothbrush, kettle, keys, or custom item).
   - **Another Room**: Leave your bedroom and verify a specific item in another room.
   - **Visual Challenge**: Complete a customizable real-world visual prompt.
+- **Automatic iOS Language Support**
+  - Automatically matches your iPhone's system language: **English**, **German (`de`)**, **French (`fr`)**, and **Hungarian (`hu`)**.
 - **Sensor & Routine Missions**
   - **Physical Reps**: CoreMotion accelerometer tracking for bodyweight squats, jumping jacks, morning steps, or energizing shakes with configurable reps and difficulty thresholds.
   - **Morning Routine**: Configurable ordered checklist with per-step countdown timers and optional AI photo confirmation at the end.
@@ -77,17 +80,24 @@ flowchart TD
 
 ---
 
-## Gemini API Key Setup
+## AI Provider & API Key Setup
 
-RiseAI uses a **Bring Your Own Key (BYOK)** model and never bundles a developer API key.
+RiseAI uses a **Bring Your Own Key (BYOK)** model and never bundles a developer API key. Each provider's API key is stored independently in the encrypted **iOS Keychain** (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`).
 
-1. Visit [Google AI Studio](https://aistudio.google.com/apikey) and create a Gemini API key under your own Google account.
-2. Launch RiseAI and complete onboarding — or open **Settings → Google Gemini API**.
+Supported providers:
+- **Google Gemini** (`https://generativelanguage.googleapis.com/v1beta`, `x-goog-api-key`)
+- **OpenAI** (`https://api.openai.com/v1`, `Authorization: Bearer`)
+- **Anthropic** (`https://api.anthropic.com/v1`, `x-api-key` + `anthropic-version`)
+- **DeepSeek** (`https://api.deepseek.com/v1`, OpenAI-compatible)
+- **Custom Provider** — enter any OpenAI-compatible Base URL (e.g., `https://openrouter.ai/api/v1`) and API key
+
+1. Launch RiseAI and complete onboarding — or open **Settings → AI Verification Provider**.
+2. Choose your preferred provider (for Custom Provider, also enter your provider's Base URL).
 3. Paste your API key and tap **Validate & Save Key**.
-4. RiseAI sends a live request (`GET /v1beta/models`) using the `x-goog-api-key` header to verify connectivity and load compatible Gemini models.
-5. Upon success, your key is saved exclusively in the **iOS Keychain**. Select any available Gemini model (default: `gemini-2.5-flash`) or enter a custom model ID if Google releases newer models.
+4. RiseAI verifies connectivity directly against your chosen provider, loads available models, and saves your key securely in the iOS Keychain.
+5. Select any available vision-capable model or type a custom model ID.
 
-> **API Usage & Billing Notice**: You supply your own Google Gemini API key and are solely responsible for any applicable API usage fees or quota limits billed by Google under your account.
+> **API Usage & Billing Notice**: You supply your own API key(s) and are solely responsible for any applicable API usage fees or quota limits billed by your chosen AI provider.
 
 ---
 

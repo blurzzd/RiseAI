@@ -200,6 +200,7 @@ struct CameraPreviewSurface: UIViewRepresentable {
 
 struct LiveCameraCaptureView: View {
     let mission: MissionConfiguration
+    var providerName: String = AIProvider.gemini.displayName
     let onCaptured: (UIImage) -> Void
     let onBack: () -> Void
 
@@ -311,7 +312,7 @@ struct LiveCameraCaptureView: View {
                     .background(Capsule().fill(RiseTheme.alertRed.opacity(0.9)))
             }
 
-            Text("Photo is sent directly to Google Gemini for verification.")
+            Text(L10n.fmt("Photo is sent directly to %@ for verification.", providerName))
                 .font(.caption2)
                 .foregroundStyle(.white.opacity(0.8))
 

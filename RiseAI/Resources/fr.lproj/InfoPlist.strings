@@ -1,0 +1,4 @@
+/* RiseAI InfoPlist.strings (fr) */
+"NSAlarmKitUsageDescription" = "RiseAI programme des alarmes système fiables lorsqu'il est temps de commencer votre mission matinale.";
+"NSCameraUsageDescription" = "RiseAI utilise votre caméra pour capturer des photos en direct vérifiées par IA.";
+"NSMotionUsageDescription" = "RiseAI utilise les capteurs de mouvement pour compter les répétitions de vos missions physiques.";

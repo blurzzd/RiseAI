@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// Stores the user's Gemini API key exclusively in the iOS Keychain using
+/// Stores user-supplied AI provider API keys exclusively in the iOS Keychain using
 /// `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. Never logs key values.
 final class KeychainService: KeychainManaging, @unchecked Sendable {
     static let defaultService = "com.riseai.wakeup.keychain"
@@ -15,13 +15,13 @@ final class KeychainService: KeychainManaging, @unchecked Sendable {
         self.account = account
     }
 
-    func saveGeminiAPIKey(_ apiKey: String) throws {
+    func saveAPIKey(_ apiKey: String, for provider: AIProvider) throws {
         let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let data = trimmed.data(using: .utf8) else {
             throw KeychainError.invalidData
         }
 
-        let baseQuery = makeBaseQuery()
+        let baseQuery = makeBaseQuery(for: provider)
         let updateAttributes: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
@@ -46,8 +46,8 @@ final class KeychainService: KeychainManaging, @unchecked Sendable {
         throw KeychainError.unexpectedStatus(updateStatus)
     }
 
-    func loadGeminiAPIKey() throws -> String? {
-        var query = makeBaseQuery()
+    func loadAPIKey(for provider: AIProvider) throws -> String? {
+        var query = makeBaseQuery(for: provider)
         query[kSecReturnData as String] = kCFBooleanTrue
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -69,23 +69,28 @@ final class KeychainService: KeychainManaging, @unchecked Sendable {
         }
     }
 
-    func deleteGeminiAPIKey() throws {
-        let query = makeBaseQuery()
+    func deleteAPIKey(for provider: AIProvider) throws {
+        let query = makeBaseQuery(for: provider)
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw KeychainError.unexpectedStatus(status)
         }
     }
 
-    func hasGeminiAPIKey() -> Bool {
-        (try? loadGeminiAPIKey()) != nil
+    func hasAPIKey(for provider: AIProvider) -> Bool {
+        (try? loadAPIKey(for: provider)) != nil
     }
 
     func makeBaseQuery() -> [String: Any] {
-        [
+        makeBaseQuery(for: .gemini)
+    }
+
+    func makeBaseQuery(for provider: AIProvider) -> [String: Any] {
+        let resolvedAccount = (provider == .gemini) ? account : provider.keychainAccount
+        return [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: account
+            kSecAttrAccount as String: resolvedAccount
         ]
     }
 }

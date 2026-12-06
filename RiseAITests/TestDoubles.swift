@@ -3,38 +3,40 @@ import Foundation
 
 final class InMemoryKeychainMock: KeychainManaging, @unchecked Sendable {
     private let lock = NSLock()
-    private var storedKey: String?
+    private var storedKeys: [AIProvider: String] = [:]
 
-    init(initialKey: String? = nil) {
-        self.storedKey = initialKey
+    init(initialKey: String? = nil, provider: AIProvider = .gemini) {
+        if let initialKey {
+            self.storedKeys[provider] = initialKey
+        }
     }
 
-    func saveGeminiAPIKey(_ apiKey: String) throws {
+    func saveAPIKey(_ apiKey: String, for provider: AIProvider) throws {
         let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw KeychainError.invalidData
         }
         lock.lock()
         defer { lock.unlock() }
-        storedKey = trimmed
+        storedKeys[provider] = trimmed
     }
 
-    func loadGeminiAPIKey() throws -> String? {
+    func loadAPIKey(for provider: AIProvider) throws -> String? {
         lock.lock()
         defer { lock.unlock() }
-        return storedKey
+        return storedKeys[provider]
     }
 
-    func deleteGeminiAPIKey() throws {
+    func deleteAPIKey(for provider: AIProvider) throws {
         lock.lock()
         defer { lock.unlock() }
-        storedKey = nil
+        storedKeys.removeValue(forKey: provider)
     }
 
-    func hasGeminiAPIKey() -> Bool {
+    func hasAPIKey(for provider: AIProvider) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        return storedKey != nil
+        return storedKeys[provider] != nil
     }
 }
 

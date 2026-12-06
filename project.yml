@@ -1,6 +1,7 @@
 name: RiseAI
 options:
   bundleIdPrefix: com.riseai
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
@@ -10,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: "NO"
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"

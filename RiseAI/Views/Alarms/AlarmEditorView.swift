@@ -143,11 +143,11 @@ struct AlarmEditorView: View {
                         }
                     }
 
-                    if missionConfig.requiresGeminiAI && !appState.isGeminiConnected {
+                    if missionConfig.requiresGeminiAI && !appState.isAIConnected {
                         HStack(alignment: .top, spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(RiseTheme.sunriseEnd)
-                            Text("This mission requires your Gemini API key. Add it in Settings before relying on this alarm.")
+                            Text("This mission requires an AI provider API key. Add it in Settings before relying on this alarm.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
