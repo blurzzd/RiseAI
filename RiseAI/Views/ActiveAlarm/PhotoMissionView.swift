@@ -26,6 +26,7 @@ struct PhotoMissionView: View {
             case .capturing:
                 LiveCameraCaptureView(
                     mission: session.missionConfiguration,
+                    providerName: preferences.selectedAIProvider.displayName,
                     onCaptured: { image in
                         Task { await processAndVerify(image: image) }
                     },
@@ -40,6 +41,7 @@ struct PhotoMissionView: View {
                     outcome: result.outcome,
                     completionToken: result.completionToken,
                     mission: session.missionConfiguration,
+                    providerName: preferences.selectedAIProvider.displayName,
                     attemptsCount: attemptsCount,
                     onRetry: {
                         phase = .capturing
@@ -58,7 +60,7 @@ struct PhotoMissionView: View {
                         .padding(20)
                 }
                 .background(RiseTheme.background.ignoresSafeArea())
-                .navigationTitle("Gemini API Key")
+                .navigationTitle("AI Provider Setup")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -69,28 +71,33 @@ struct PhotoMissionView: View {
         }
         .onAppear {
             if verifier == nil {
-                verifier = PhotoMissionVerifier(geminiClient: appState.geminiClient)
+                verifier = PhotoMissionVerifier(aiClient: appState.aiClient)
             }
         }
     }
 
     private var verifyingOverlay: some View {
-        ZStack {
+        let config = preferences.activeAIConfiguration
+        return ZStack {
             RiseTheme.activeAlarmGradient.ignoresSafeArea()
             VStack(spacing: 22) {
                 ProgressView()
                     .scaleEffect(1.5)
                     .tint(RiseTheme.sunriseEnd)
 
-                Text("Verifying with Google Gemini...")
+                Text(L10n.fmt("Verifying with %@...", config.provider.displayName))
                     .font(.title3.bold())
                     .foregroundStyle(.white)
 
-                Text("Analyzing your live photograph against \"\(session.missionConfiguration.instructionHeadline)\" using \(preferences.selectedGeminiModel).")
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                Text(L10n.fmt(
+                    "Analyzing your live photograph against \"%@\" using %@.",
+                    session.missionConfiguration.instructionHeadline,
+                    config.modelID
+                ))
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.8))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
             }
         }
     }
@@ -99,7 +106,7 @@ struct PhotoMissionView: View {
         attemptsCount += 1
         phase = .verifying
 
-        let activeVerifier = verifier ?? PhotoMissionVerifier(geminiClient: appState.geminiClient)
+        let activeVerifier = verifier ?? PhotoMissionVerifier(aiClient: appState.aiClient)
         verifier = activeVerifier
 
         do {
@@ -114,7 +121,7 @@ struct PhotoMissionView: View {
                 capture: capture,
                 alarmID: session.alarmID,
                 mission: session.missionConfiguration,
-                modelID: preferences.selectedGeminiModel,
+                configuration: preferences.activeAIConfiguration,
                 sessionID: session.id,
                 sessionStartedAt: session.startedAt,
                 attemptsCount: attemptsCount

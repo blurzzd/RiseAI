@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftData
 import SwiftUI
@@ -37,41 +38,75 @@ final class AppState: ObservableObject {
     @Published var selectedTab: RiseTab = .home
     @Published var activeAlarmSession: ActiveAlarmSession?
     @Published var isShowingOnboarding: Bool
-    @Published var isGeminiConnected: Bool
-    @Published var availableGeminiModels: [GeminiModelInfo] = []
+    @Published var isAIConnected: Bool
+    @Published var availableModelsByProvider: [AIProvider: [AIModelInfo]] = [:]
     @Published var pendingAlarmIDFromNotification: UUID?
 
     let preferences: UserPreferencesStore
     let keychain: KeychainManaging
     let geminiClient: GeminiClientProtocol
+    let aiClient: AIVerificationClientProtocol
     let alarmCoordinator: AlarmCoordinator
 
     private var lastTriggeredMinuteKey: String?
+
+    var isGeminiConnected: Bool {
+        isProviderConnected(.gemini)
+    }
+
+    var availableGeminiModels: [GeminiModelInfo] {
+        (availableModelsByProvider[.gemini] ?? []).map {
+            GeminiModelInfo(
+                name: "models/\($0.modelID)",
+                displayName: $0.displayName,
+                description: nil,
+                supportedGenerationMethods: ["generateContent"]
+            )
+        }
+    }
 
     init(
         preferences: UserPreferencesStore = UserPreferencesStore(),
         keychain: KeychainManaging = KeychainService(),
         geminiClient: GeminiClientProtocol? = nil,
+        aiClient: AIVerificationClientProtocol? = nil,
         alarmCoordinator: AlarmCoordinator? = nil
     ) {
         self.preferences = preferences
         self.keychain = keychain
-        self.geminiClient = geminiClient ?? GeminiAPIService(keychain: keychain)
+        let resolvedGemini = geminiClient ?? GeminiAPIService(keychain: keychain)
+        self.geminiClient = resolvedGemini
+        self.aiClient = aiClient ?? MultiProviderAIService(keychain: keychain, geminiService: resolvedGemini)
         self.alarmCoordinator = alarmCoordinator ?? AlarmCoordinator()
 
-        let hasKey = keychain.hasGeminiAPIKey()
-        self.isGeminiConnected = hasKey
+        self.isAIConnected = Self.checkConnection(
+            provider: preferences.selectedAIProvider,
+            customBaseURL: preferences.customProviderBaseURL,
+            keychain: keychain
+        )
         self.isShowingOnboarding = !preferences.hasCompletedOnboarding
     }
 
+    func isProviderConnected(_ provider: AIProvider) -> Bool {
+        Self.checkConnection(
+            provider: provider,
+            customBaseURL: preferences.customProviderBaseURL,
+            keychain: keychain
+        )
+    }
+
+    func refreshAIConnectionStatus() {
+        isAIConnected = isProviderConnected(preferences.selectedAIProvider)
+    }
+
     func refreshGeminiConnectionStatus() {
-        isGeminiConnected = keychain.hasGeminiAPIKey()
+        refreshAIConnectionStatus()
     }
 
     func completeOnboarding() {
         preferences.hasCompletedOnboarding = true
         isShowingOnboarding = false
-        refreshGeminiConnectionStatus()
+        refreshAIConnectionStatus()
     }
 
     func triggerAlarm(_ alarm: AlarmItem, isTestPreview: Bool = false) {
@@ -172,9 +207,25 @@ final class AppState: ObservableObject {
     }
 
     func fetchModelsIfConnected() async {
-        guard isGeminiConnected else { return }
-        if let models = try? await geminiClient.fetchAvailableModels(), !models.isEmpty {
-            availableGeminiModels = models
+        let provider = preferences.selectedAIProvider
+        guard isProviderConnected(provider) else { return }
+        if let models = try? await aiClient.fetchAvailableModels(
+            for: provider,
+            customBaseURL: preferences.customProviderBaseURL
+        ), !models.isEmpty {
+            availableModelsByProvider[provider] = models
         }
+    }
+
+    private static func checkConnection(
+        provider: AIProvider,
+        customBaseURL: String,
+        keychain: KeychainManaging
+    ) -> Bool {
+        guard keychain.hasAPIKey(for: provider) else { return false }
+        if provider == .custom {
+            return !customBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return true
     }
 }

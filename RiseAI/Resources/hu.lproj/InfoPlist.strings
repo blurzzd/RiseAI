@@ -1,0 +1,4 @@
+/* RiseAI InfoPlist.strings (hu) */
+"NSAlarmKitUsageDescription" = "A RiseAI rendszerszintű ébresztéseket ütemez, hogy megbízhatóan jelezzen a reggeli küldetés idején.";
+"NSCameraUsageDescription" = "A RiseAI a kamerádat élő fotók készítésére használja az MI-alapú ébresztő küldetések ellenőrzéséhez.";
+"NSMotionUsageDescription" = "A RiseAI az eszköz mozgásérzékelőit használja a fizikai ébredési küldetések ismétléseinek számolásához.";

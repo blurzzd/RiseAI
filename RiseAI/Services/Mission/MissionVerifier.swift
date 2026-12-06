@@ -5,24 +5,67 @@ struct PhotoVerificationResult: Equatable, Sendable {
     let completionToken: MissionCompletionToken?
 }
 
-/// Independent verifier for AI photo-based missions using Gemini API + Anti-Replay Guard.
-final class PhotoMissionVerifier: Sendable {
+/// Adapter so existing `GeminiClientProtocol` instances work seamlessly with `PhotoMissionVerifier`.
+private final class GeminiClientAdapter: AIVerificationClientProtocol, @unchecked Sendable {
     private let geminiClient: GeminiClientProtocol
+
+    init(geminiClient: GeminiClientProtocol) {
+        self.geminiClient = geminiClient
+    }
+
+    func validateConnection(apiKey: String, provider: AIProvider, customBaseURL: String) async throws -> [AIModelInfo] {
+        let models = try await geminiClient.validateAPIKey(apiKey)
+        return models.map(AIModelInfo.init(geminiModel:))
+    }
+
+    func fetchAvailableModels(for provider: AIProvider, customBaseURL: String) async throws -> [AIModelInfo] {
+        let models = try await geminiClient.fetchAvailableModels()
+        return models.map(AIModelInfo.init(geminiModel:))
+    }
+
+    func verifyMissionPhoto(
+        jpegData: Data,
+        mission: MissionConfiguration,
+        configuration: AIProviderConfiguration,
+        captureDate: Date
+    ) async throws -> GeminiVerificationPayload {
+        try await geminiClient.verifyMissionPhoto(
+            jpegData: jpegData,
+            mission: mission,
+            modelID: configuration.modelID,
+            captureDate: captureDate
+        )
+    }
+}
+
+/// Independent verifier for AI photo-based missions using any configured AI provider + Anti-Replay Guard.
+final class PhotoMissionVerifier: Sendable {
+    private let aiClient: AIVerificationClientProtocol
     private let antiReplayGuard: AntiReplayGuard
 
     init(
+        aiClient: AIVerificationClientProtocol,
+        antiReplayGuard: AntiReplayGuard = AntiReplayGuard()
+    ) {
+        self.aiClient = aiClient
+        self.antiReplayGuard = antiReplayGuard
+    }
+
+    convenience init(
         geminiClient: GeminiClientProtocol,
         antiReplayGuard: AntiReplayGuard = AntiReplayGuard()
     ) {
-        self.geminiClient = geminiClient
-        self.antiReplayGuard = antiReplayGuard
+        self.init(
+            aiClient: GeminiClientAdapter(geminiClient: geminiClient),
+            antiReplayGuard: antiReplayGuard
+        )
     }
 
     func verify(
         capture: LivePhotoCapture,
         alarmID: UUID,
         mission: MissionConfiguration,
-        modelID: String,
+        configuration: AIProviderConfiguration,
         sessionID: UUID,
         sessionStartedAt: Date,
         attemptsCount: Int,
@@ -41,10 +84,10 @@ final class PhotoMissionVerifier: Sendable {
         }
 
         do {
-            let payload = try await geminiClient.verifyMissionPhoto(
+            let payload = try await aiClient.verifyMissionPhoto(
                 jpegData: capture.jpegData,
                 mission: mission,
-                modelID: modelID,
+                configuration: configuration,
                 captureDate: capture.capturedAt
             )
 
@@ -68,7 +111,13 @@ final class PhotoMissionVerifier: Sendable {
                 if payload.approved && payload.confidence < minConfidence {
                     let pct = Int((payload.confidence * 100).rounded())
                     let req = Int((minConfidence * 100).rounded())
-                    rejectionReason = "Confidence (\(pct)%) was below your \(mission.difficulty.title) difficulty requirement (\(req)%). \(payload.reason)"
+                    rejectionReason = L10n.fmt(
+                        "Confidence (%d%%) was below your %@ difficulty requirement (%d%%). %@",
+                        pct,
+                        mission.difficulty.title,
+                        req,
+                        payload.reason
+                    )
                 } else {
                     rejectionReason = payload.reason
                 }
@@ -78,37 +127,38 @@ final class PhotoMissionVerifier: Sendable {
                 )
             }
         } catch let apiError as GeminiAPIError {
+            let providerName = configuration.provider.displayName
             switch apiError {
             case .missingAPIKey:
                 return PhotoVerificationResult(outcome: .missingAPIKey, completionToken: nil)
             case .invalidAPIKey(let msg):
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "API key rejected by Gemini: \(msg)"),
+                    outcome: .networkError(message: L10n.fmt("API key rejected by %@: %@", providerName, msg)),
                     completionToken: nil
                 )
             case .rateLimited(let msg):
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "Gemini rate limit reached: \(msg)"),
+                    outcome: .networkError(message: L10n.fmt("%@ rate limit reached: %@", providerName, msg)),
                     completionToken: nil
                 )
             case .modelUnavailable(let msg):
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "Configured model unavailable: \(msg)"),
+                    outcome: .networkError(message: L10n.fmt("Configured model unavailable: %@", msg)),
                     completionToken: nil
                 )
             case .timedOut:
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "Verification timed out. Your alarm remains active — check your internet connection and retry."),
+                    outcome: .networkError(message: L10n.tr("Verification timed out. Your alarm remains active — check your internet connection and retry.")),
                     completionToken: nil
                 )
             case .networkFailure(let msg):
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "Network error: \(msg). Your alarm remains active — please retry."),
+                    outcome: .networkError(message: L10n.fmt("Network error: %@. Your alarm remains active — please retry.", msg)),
                     completionToken: nil
                 )
             case .httpError(let code, let msg):
                 return PhotoVerificationResult(
-                    outcome: .networkError(message: "Gemini server error (HTTP \(code)): \(msg)"),
+                    outcome: .networkError(message: L10n.fmt("%@ server error (HTTP %d): %@", providerName, code, msg)),
                     completionToken: nil
                 )
             case .emptyResponse, .malformedVerificationJSON:
@@ -123,6 +173,29 @@ final class PhotoMissionVerifier: Sendable {
                 completionToken: nil
             )
         }
+    }
+
+    /// Backward-compatible overload targeting Google Gemini with a specific model ID.
+    func verify(
+        capture: LivePhotoCapture,
+        alarmID: UUID,
+        mission: MissionConfiguration,
+        modelID: String,
+        sessionID: UUID,
+        sessionStartedAt: Date,
+        attemptsCount: Int,
+        now: Date = Date()
+    ) async -> PhotoVerificationResult {
+        await verify(
+            capture: capture,
+            alarmID: alarmID,
+            mission: mission,
+            configuration: AIProviderConfiguration(provider: .gemini, modelID: modelID),
+            sessionID: sessionID,
+            sessionStartedAt: sessionStartedAt,
+            attemptsCount: attemptsCount,
+            now: now
+        )
     }
 }
 
@@ -142,7 +215,7 @@ struct PhysicalMissionVerifier: Sendable {
             missionType: .physicalActivity,
             verifiedAt: now,
             confidence: 1.0,
-            reason: "Completed \(completedReps) \(mission.exerciseType.unitLabel) via device motion sensors.",
+            reason: L10n.fmt("Completed %d %@ via device motion sensors.", completedReps, mission.exerciseType.unitLabel),
             attemptsCount: 1,
             optionalThumbnailData: nil
         )
@@ -166,7 +239,7 @@ struct RoutineMissionVerifier: Sendable {
             missionType: .morningRoutine,
             verifiedAt: now,
             confidence: 1.0,
-            reason: "Completed all \(mission.routineSteps.count) morning routine steps.",
+            reason: L10n.fmt("Completed all %d morning routine steps.", mission.routineSteps.count),
             attemptsCount: 1,
             optionalThumbnailData: nil
         )

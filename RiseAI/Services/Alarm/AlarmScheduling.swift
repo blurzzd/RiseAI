@@ -7,18 +7,18 @@ enum AlarmEngineMode: String, Equatable, Sendable {
     var title: String {
         switch self {
         case .alarmKit:
-            return "Apple AlarmKit (Native)"
+            return L10n.tr("Apple AlarmKit (Native)")
         case .localNotificationsFallback:
-            return "Local Notifications Fallback"
+            return L10n.tr("Local Notifications Fallback")
         }
     }
 
     var limitationSummary: String {
         switch self {
         case .alarmKit:
-            return "Uses iOS 26+ AlarmKit to present high-priority system alarms that can alert reliably through Focus and Silent modes. Completing your RiseAI mission inside the app verifies your wake-up and logs your streak."
+            return L10n.tr("Uses iOS 26+ AlarmKit to present high-priority system alarms that can alert reliably through Focus and Silent modes. Completing your RiseAI mission inside the app verifies your wake-up and logs your streak.")
         case .localNotificationsFallback:
-            return "Running on iOS 17–25 or an unsigned/sideloaded build without the AlarmKit entitlement. Scheduled alerts use Time-Sensitive local notifications (30-second sound limit per alert; muted if Silent Mode or Focus blocks notifications). Keep notifications enabled and open RiseAI to sound the continuous alarm until your mission is verified."
+            return L10n.tr("Running on iOS 17–25 or an unsigned/sideloaded build without the AlarmKit entitlement. Scheduled alerts use Time-Sensitive local notifications (30-second sound limit per alert; muted if Silent Mode or Focus blocks notifications). Keep notifications enabled and open RiseAI to sound the continuous alarm until your mission is verified.")
         }
     }
 }

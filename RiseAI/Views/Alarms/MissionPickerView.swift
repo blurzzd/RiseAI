@@ -33,7 +33,7 @@ struct MissionPickerView: View {
                                                 .font(.subheadline.weight(.semibold))
                                                 .foregroundStyle(.primary)
                                             if type.requiresGeminiPhoto {
-                                                Text("Gemini AI")
+                                                Text("AI Photo")
                                                     .font(.caption2.weight(.bold))
                                                     .padding(.horizontal, 6)
                                                     .padding(.vertical, 2)
@@ -57,7 +57,7 @@ struct MissionPickerView: View {
                             .buttonStyle(.plain)
                         }
                     } header: {
-                        Label(category.rawValue, systemImage: category.systemImage)
+                        Label(category.title, systemImage: category.systemImage)
                     }
                 }
 
@@ -102,7 +102,7 @@ struct MissionPickerView: View {
         switch configuration.type {
         case .outdoorSky, .outdoorScene, .naturalSurroundings:
             Section("AI Verification Criteria") {
-                Text("Requires a freshly captured live camera photograph. Gemini evaluates genuine outdoor depth, lighting, and context, rejecting ceilings, indoor walls, or screens.")
+                Text("Requires a freshly captured live camera photograph. Your AI provider evaluates genuine outdoor depth, lighting, and context, rejecting ceilings, indoor walls, or screens.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -4,6 +4,7 @@ struct VerificationResultView: View {
     let outcome: VerificationOutcome
     let completionToken: MissionCompletionToken?
     let mission: MissionConfiguration
+    var providerName: String = AIProvider.gemini.displayName
     let attemptsCount: Int
     let onRetry: () -> Void
     let onDismissAlarm: (MissionCompletionToken) -> Void
@@ -92,15 +93,15 @@ struct VerificationResultView: View {
     private var headlineText: String {
         switch outcome {
         case .approved:
-            return "Mission Verified!"
+            return L10n.tr("Mission Verified!")
         case .rejected:
-            return "Not Verified Yet"
+            return L10n.tr("Not Verified Yet")
         case .networkError:
-            return "Connection Interrupted"
+            return L10n.tr("Connection Interrupted")
         case .missingAPIKey:
-            return "Gemini API Key Missing"
+            return L10n.tr("AI API Key Missing")
         case .antiReplayRejected:
-            return "Fresh Live Photo Needed"
+            return L10n.tr("Fresh Live Photo Needed")
         }
     }
 
@@ -113,7 +114,7 @@ struct VerificationResultView: View {
         case .networkError(let message):
             return message
         case .missingAPIKey:
-            return "No Gemini API key is stored in Keychain. Configure your API key to verify this photo mission."
+            return L10n.fmt("No %@ API key is stored in Keychain. Configure your API key to verify this photo mission.", providerName)
         case .antiReplayRejected(let reason):
             return reason
         }
@@ -186,7 +187,7 @@ struct VerificationResultView: View {
 
                 if case .missingAPIKey = outcome {
                     Button(action: onOpenAPIKeySetup) {
-                        Label("Configure Gemini API Key", systemImage: "key.fill")
+                        Label("Configure AI Provider Key", systemImage: "key.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)

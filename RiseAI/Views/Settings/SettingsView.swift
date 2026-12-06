@@ -9,6 +9,12 @@ struct SettingsView: View {
 
     @State private var isConfirmingPurgeHistory: Bool = false
 
+    private var appVersionString: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        return "v\(version) (\(build))"
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -83,7 +89,7 @@ struct SettingsView: View {
             Label("Privacy & Data Controls", systemImage: "hand.raised.fill")
                 .font(.headline)
 
-            Text("Mission photographs are transmitted directly to Google's Gemini API using your own API key. RiseAI has no developer backend, no analytics, and no tracking. You are responsible for any Gemini API usage charges under your own Google AI account.")
+            Text("Mission photographs are transmitted directly to your selected AI provider (Google Gemini, OpenAI, Anthropic, DeepSeek, or your custom endpoint) using your own API key. RiseAI has no developer backend, no analytics, and no tracking. You are responsible for any API usage charges under your own provider account.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -97,7 +103,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Retain Local Photo Thumbnails")
                         .font(.subheadline.weight(.medium))
-                    Text("Off by default. Photos are discarded immediately after Gemini verification unless enabled.")
+                    Text("Off by default. Photos are discarded immediately after AI verification unless enabled.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -146,9 +152,9 @@ struct SettingsView: View {
 
     private var aboutCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("RiseAI v1.0.0")
+            Text("RiseAI \(appVersionString)")
                 .font(.subheadline.weight(.semibold))
-            Text("Independent local-first AI wake-up alarm built with SwiftUI, SwiftData, AlarmKit, CoreMotion, and Google Gemini.")
+            Text("Independent local-first AI wake-up alarm built with SwiftUI, SwiftData, AlarmKit, CoreMotion, and multi-provider AI verification.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

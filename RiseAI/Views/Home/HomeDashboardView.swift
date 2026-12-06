@@ -4,6 +4,7 @@ import SwiftUI
 
 struct HomeDashboardView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var preferences: UserPreferencesStore
     @EnvironmentObject private var alarmCoordinator: AlarmCoordinator
     @Environment(\.modelContext) private var modelContext
 
@@ -93,9 +94,11 @@ struct HomeDashboardView: View {
         } label: {
             HStack(spacing: 6) {
                 Circle()
-                    .fill(appState.isGeminiConnected ? RiseTheme.verifiedGreen : RiseTheme.sunriseEnd)
+                    .fill(appState.isAIConnected ? RiseTheme.verifiedGreen : RiseTheme.sunriseEnd)
                     .frame(width: 8, height: 8)
-                Text(appState.isGeminiConnected ? "Gemini Ready" : "Set API Key")
+                Text(appState.isAIConnected
+                     ? L10n.fmt("%@ Ready", preferences.selectedAIProvider.shortName)
+                     : L10n.tr("Set API Key"))
                     .font(.caption.weight(.semibold))
             }
             .padding(.horizontal, 12)
@@ -366,8 +369,8 @@ struct HomeDashboardView: View {
         let hours = interval / 3600
         let minutes = (interval % 3600) / 60
         if hours > 0 {
-            return "in \(hours)h \(minutes)m"
+            return L10n.fmt("in %dh %dm", hours, minutes)
         }
-        return "in \(max(1, minutes))m"
+        return L10n.fmt("in %dm", max(1, minutes))
     }
 }

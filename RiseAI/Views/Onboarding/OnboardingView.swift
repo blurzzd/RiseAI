@@ -49,7 +49,7 @@ struct OnboardingView: View {
                         case 2:
                             permissionsStep
                         default:
-                            geminiKeyStep
+                            aiProviderStep
                         }
                     }
                     .padding(.horizontal, 24)
@@ -98,18 +98,18 @@ struct OnboardingView: View {
             VStack(spacing: 14) {
                 featureRow(
                     icon: "camera.viewfinder",
-                    title: "AI Photo Verification",
-                    detail: "Capture the outdoor sky, a household item, or another room. Google Gemini verifies the live photo before dismissal."
+                    title: L10n.tr("AI Photo Verification"),
+                    detail: L10n.tr("Capture the outdoor sky, a household item, or another room. Your chosen AI provider verifies the live photo before dismissal.")
                 )
                 featureRow(
                     icon: "figure.strengthtraining.traditional",
-                    title: "Motion & Routine Missions",
-                    detail: "Wake up with sensor-tracked squats, jumping jacks, or a timed morning habit checklist."
+                    title: L10n.tr("Motion & Routine Missions"),
+                    detail: L10n.tr("Wake up with sensor-tracked squats, jumping jacks, or a timed morning habit checklist.")
                 )
                 featureRow(
                     icon: "lock.shield.fill",
-                    title: "Local-First & Private",
-                    detail: "No developer account or backend server. Your alarms stay on-device and your API key stays in Apple Keychain."
+                    title: L10n.tr("Local-First & Private"),
+                    detail: L10n.tr("No developer account or backend server. Your alarms stay on-device and your API key stays in Apple Keychain.")
                 )
             }
             .riseCard()
@@ -121,7 +121,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("AI Verification & Privacy", systemImage: "hand.raised.fill")
                     .font(.title2.bold())
-                Text("Before setting up Gemini, here is exactly how RiseAI handles your camera captures and privacy.")
+                Text("Before setting up your AI provider, here is exactly how RiseAI handles your camera captures and privacy.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -130,20 +130,20 @@ struct OnboardingView: View {
                 disclosureItem(
                     icon: "arrow.up.circle.fill",
                     color: RiseTheme.skyBlue,
-                    title: "Direct Transmission to Google Gemini",
-                    body: "When you complete a photo mission, your live-captured JPEG photograph is transmitted directly from your iPhone to Google's Gemini API using your own API key."
+                    title: L10n.tr("Direct Transmission to Your AI Provider"),
+                    body: L10n.tr("When you complete a photo mission, your live-captured JPEG photograph is transmitted directly from your iPhone to the AI provider you select (Google Gemini, OpenAI, Anthropic, DeepSeek, or your custom endpoint) using your own API key.")
                 )
                 disclosureItem(
                     icon: "eye.slash.fill",
                     color: RiseTheme.verifiedGreen,
-                    title: "Zero RiseAI Servers or Tracking",
-                    body: "RiseAI operates completely locally with no analytics, no telemetry, and no third-party relay server. Photos are discarded immediately after verification unless you explicitly enable local photo history in Settings."
+                    title: L10n.tr("Zero RiseAI Servers or Tracking"),
+                    body: L10n.tr("RiseAI operates completely locally with no analytics, no telemetry, and no third-party relay server. Photos are discarded immediately after verification unless you explicitly enable local photo history in Settings.")
                 )
                 disclosureItem(
                     icon: "exclamationmark.bubble.fill",
                     color: RiseTheme.sunriseEnd,
-                    title: "Honest AI Limitations",
-                    body: "RiseAI enforces live camera capture (no gallery picks), capture freshness, and duplicate-frame checks, plus anti-screen prompting. However, AI vision cannot cryptographically guarantee physical outdoor presence — it is designed as a smart accountability partner."
+                    title: L10n.tr("Honest AI Limitations"),
+                    body: L10n.tr("RiseAI enforces live camera capture (no gallery picks), capture freshness, and duplicate-frame checks, plus anti-screen prompting. However, AI vision cannot cryptographically guarantee physical outdoor presence — it is designed as a smart accountability partner.")
                 )
             }
             .riseCard()
@@ -163,10 +163,10 @@ struct OnboardingView: View {
             VStack(spacing: 14) {
                 permissionCard(
                     icon: "alarm.fill",
-                    title: "Alarms & Notifications",
+                    title: L10n.tr("Alarms & Notifications"),
                     subtitle: alarmCoordinator.engineMode.limitationSummary,
                     isGranted: alarmPermissionGranted,
-                    buttonTitle: "Enable Alarms"
+                    buttonTitle: L10n.tr("Enable Alarms")
                 ) {
                     Task {
                         let status = await alarmCoordinator.requestPermissions()
@@ -176,10 +176,10 @@ struct OnboardingView: View {
 
                 permissionCard(
                     icon: "camera.fill",
-                    title: "Live Camera Access",
-                    subtitle: "Required for AI-verified outdoor, object, and visual wake-up missions.",
+                    title: L10n.tr("Live Camera Access"),
+                    subtitle: L10n.tr("Required for AI-verified outdoor, object, and visual wake-up missions."),
                     isGranted: cameraPermissionGranted,
-                    buttonTitle: "Enable Camera"
+                    buttonTitle: L10n.tr("Enable Camera")
                 ) {
                     Task {
                         let granted = await AVCaptureDevice.requestAccess(for: .video)
@@ -192,12 +192,12 @@ struct OnboardingView: View {
         }
     }
 
-    private var geminiKeyStep: some View {
+    private var aiProviderStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                Label("Connect Your Gemini Key", systemImage: "key.fill")
+                Label("Connect Your AI Provider", systemImage: "key.fill")
                     .font(.title2.bold())
-                Text("RiseAI uses a Bring-Your-Own-Key model so you control your own Google AI usage and quota.")
+                Text("Choose Google Gemini, OpenAI, Anthropic, DeepSeek, or your own OpenAI-compatible URL and API key.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -206,8 +206,8 @@ struct OnboardingView: View {
                 // Validated and stored in Keychain
             }
 
-            if !appState.isGeminiConnected {
-                Text("Tip: You can also finish onboarding now and add your Gemini key later in Settings if you want to explore physical or routine missions first.")
+            if !appState.isAIConnected {
+                Text("Tip: You can also finish onboarding now and add your AI key later in Settings if you want to explore physical or routine missions first.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -222,7 +222,7 @@ struct OnboardingView: View {
                         currentStep += 1
                     }
                 } label: {
-                    Text(currentStep == 0 ? "Get Started" : "Continue")
+                    Text(currentStep == 0 ? L10n.tr("Get Started") : L10n.tr("Continue"))
                 }
                 .buttonStyle(PrimarySunriseButtonStyle())
                 .accessibilityIdentifier("onboarding_continue_button")
@@ -230,7 +230,7 @@ struct OnboardingView: View {
                 Button {
                     appState.completeOnboarding()
                 } label: {
-                    Text(appState.isGeminiConnected ? "Start Using RiseAI" : "Continue Without AI Key")
+                    Text(appState.isAIConnected ? L10n.tr("Start Using RiseAI") : L10n.tr("Continue Without AI Key"))
                 }
                 .buttonStyle(PrimarySunriseButtonStyle())
                 .accessibilityIdentifier("onboarding_finish_button")

@@ -14,13 +14,13 @@ enum Weekday: Int, CaseIterable, Codable, Identifiable, Comparable, Sendable {
 
     var shortLabel: String {
         switch self {
-        case .sunday: return "Sun"
-        case .monday: return "Mon"
-        case .tuesday: return "Tue"
-        case .wednesday: return "Wed"
-        case .thursday: return "Thu"
-        case .friday: return "Fri"
-        case .saturday: return "Sat"
+        case .sunday: return L10n.tr("Sun")
+        case .monday: return L10n.tr("Mon")
+        case .tuesday: return L10n.tr("Tue")
+        case .wednesday: return L10n.tr("Wed")
+        case .thursday: return L10n.tr("Thu")
+        case .friday: return L10n.tr("Fri")
+        case .saturday: return L10n.tr("Sat")
         }
     }
 
@@ -139,12 +139,12 @@ final class AlarmItem {
 
     var repeatSummary: String {
         let days = repeatDays
-        if days.isEmpty { return "One-time" }
-        if days.count == 7 { return "Every day" }
+        if days.isEmpty { return L10n.tr("One-time") }
+        if days.count == 7 { return L10n.tr("Every day") }
         let weekdays: Set<Weekday> = [.monday, .tuesday, .wednesday, .thursday, .friday]
         let weekends: Set<Weekday> = [.saturday, .sunday]
-        if days == weekdays { return "Weekdays" }
-        if days == weekends { return "Weekends" }
+        if days == weekdays { return L10n.tr("Weekdays") }
+        if days == weekends { return L10n.tr("Weekends") }
         return days.sorted().map(\.shortLabel).joined(separator: ", ")
     }
 

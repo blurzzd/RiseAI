@@ -1,0 +1,4 @@
+/* RiseAI InfoPlist.strings (de) */
+"NSAlarmKitUsageDescription" = "RiseAI plant Systemwecker, die dich zuverlässig wecken, sobald deine Morgenmission beginnt.";
+"NSCameraUsageDescription" = "RiseAI verwendet deine Kamera für Live-Fotos zur KI-gestützten Aufwach-Verifizierung.";
+"NSMotionUsageDescription" = "RiseAI nutzt Bewegungssensoren, um Wiederholungen bei körperlichen Aufwachmissionen zu zählen.";
