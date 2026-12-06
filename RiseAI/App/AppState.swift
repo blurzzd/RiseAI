@@ -52,12 +52,12 @@ final class AppState: ObservableObject {
         preferences: UserPreferencesStore = UserPreferencesStore(),
         keychain: KeychainManaging = KeychainService(),
         geminiClient: GeminiClientProtocol? = nil,
-        alarmCoordinator: AlarmCoordinator = AlarmCoordinator()
+        alarmCoordinator: AlarmCoordinator? = nil
     ) {
         self.preferences = preferences
         self.keychain = keychain
         self.geminiClient = geminiClient ?? GeminiAPIService(keychain: keychain)
-        self.alarmCoordinator = alarmCoordinator
+        self.alarmCoordinator = alarmCoordinator ?? AlarmCoordinator()
 
         let hasKey = keychain.hasGeminiAPIKey()
         self.isGeminiConnected = hasKey
