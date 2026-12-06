@@ -200,9 +200,9 @@ final class UserPreferencesStore: ObservableObject {
         } else {
             self.languagePreference = .system
         }
-        L10n.apply(language: self.languagePreference)
         self.savePhotoHistory = defaults.bool(forKey: Keys.savePhotoHistory)
         self.hapticsEnabled = defaults.object(forKey: Keys.hapticsEnabled) as? Bool ?? true
         self.alarmVolumeBoost = defaults.object(forKey: Keys.alarmVolumeBoost) as? Bool ?? true
+        L10n.apply(language: self.languagePreference)
     }
 }
